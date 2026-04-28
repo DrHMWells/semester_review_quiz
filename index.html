@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English 101 — Semester Review Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --card: #1a1916;
+    --card2: #222018;
+    --border: #2e2c28;
+    --accent: #e8c84a;
+    --accent2: #d4884a;
+    --text: #f0ece0;
+    --muted: #8a8478;
+    --correct: #4aab6d;
+    --wrong: #c94f4f;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 80px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 40px 24px;
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    letter-spacing: -0.5px;
+    line-height: 1;
+    color: var(--accent);
+  }
+  .header .sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .progress-wrap {
+    margin-left: auto;
+    text-align: right;
+    min-width: 160px;
+  }
+  .progress-bar-outer {
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .progress-bar-inner {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+  #progress-text {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* ── SECTIONS ── */
+  .section-header {
+    padding: 36px 40px 12px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .section-tag {
+    background: var(--accent);
+    color: #000;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    color: var(--text);
+    opacity: 0.9;
+  }
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── QUESTION CARDS ── */
+  .questions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+    gap: 16px;
+    padding: 0 40px;
+  }
+  @media (max-width: 600px) {
+    .questions-grid { grid-template-columns: 1fr; padding: 0 16px; }
+    .header { padding: 20px 16px; }
+    .section-header { padding: 28px 16px 8px; }
+  }
+
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    transition: border-color 0.2s;
+  }
+  .q-card.answered-correct { border-color: var(--correct); }
+  .q-card.answered-wrong   { border-color: var(--wrong); }
+
+  .q-number {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .q-text {
+    font-size: 0.97rem;
+    line-height: 1.55;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+  .q-text code {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 0.9em;
+    font-family: 'Courier New', monospace;
+    color: var(--accent2);
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .option-btn {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  }
+  .option-btn:hover:not(:disabled) {
+    background: #2a2820;
+    border-color: #44413a;
+    transform: translateX(2px);
+  }
+  .option-btn .opt-letter {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    margin-top: 1px;
+    color: var(--muted);
+  }
+  .option-btn.correct-ans {
+    background: rgba(74,171,109,0.15);
+    border-color: var(--correct);
+    color: #a8e8c0;
+  }
+  .option-btn.correct-ans .opt-letter {
+    background: var(--correct);
+    color: #000;
+  }
+  .option-btn.wrong-ans {
+    background: rgba(201,79,79,0.15);
+    border-color: var(--wrong);
+    color: #f0a0a0;
+  }
+  .option-btn.wrong-ans .opt-letter {
+    background: var(--wrong);
+    color: #fff;
+  }
+  .option-btn:disabled { cursor: default; }
+
+  .q-feedback {
+    margin-top: 10px;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    padding: 8px 12px;
+    border-radius: 6px;
+    display: none;
+  }
+  .q-feedback.show { display: block; }
+  .q-feedback.correct { background: rgba(74,171,109,0.12); color: #7edba4; border-left: 3px solid var(--correct); }
+  .q-feedback.wrong   { background: rgba(201,79,79,0.12); color: #f0a0a0; border-left: 3px solid var(--wrong); }
+
+  /* ── SCORE PANEL ── */
+  #score-panel {
+    display: none;
+    margin: 40px 40px 0;
+    padding: 32px 36px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  #score-panel h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  #score-panel .score-number {
+    font-size: 3.5rem;
+    font-weight: 700;
+    line-height: 1;
+    margin: 16px 0 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  #score-panel .score-label { color: var(--muted); font-size: 0.9rem; }
+  .score-bars {
+    margin-top: 28px;
+    display: grid;
+    gap: 10px;
+  }
+  .score-row { display: flex; align-items: center; gap: 12px; font-size: 0.82rem; }
+  .score-row .sr-label { width: 200px; flex-shrink: 0; color: var(--muted); }
+  .score-row .sr-bar-outer { flex: 1; height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .score-row .sr-bar-inner { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 99px; }
+  .score-row .sr-count { width: 50px; text-align: right; color: var(--text); font-weight: 600; font-size: 0.8rem; }
+  .reset-btn {
+    margin-top: 24px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: opacity 0.2s;
+  }
+  .reset-btn:hover { opacity: 0.85; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="sub">English 101 &mdash; Semester Review</div>
+    <h1>Grammar &amp; Writing Quiz</h1>
+  </div>
+  <div class="progress-wrap">
+    <div id="progress-text">0 of 60 answered</div>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="progress-bar" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+<div id="score-panel">
+  <h2>Quiz Complete!</h2>
+  <div class="score-number" id="final-score">—</div>
+  <div class="score-label">out of 60 questions correct</div>
+  <div class="score-bars" id="score-bars"></div>
+  <button class="reset-btn" onclick="resetQuiz()">Try Again</button>
+</div>
+
+<div id="quiz-container"></div>
+
+<script>
+const quizData = [
+  // ── SECTION 1: Parts of a Sentence (Weeks 3–3b) ────────────────────
+  {
+    section: "Parts of a Sentence",
+    q: "What is the function of a <strong>verb</strong> in a sentence?",
+    options: ["To name a person, place, or thing", "To tell what is happening (action) or who/what is existing (to be)", "To describe a noun", "To connect two independent clauses"],
+    answer: 1,
+    feedback: "Verbs tell us what is happening (action verbs) or who/what is existing (to be verbs)."
+  },
+  {
+    section: "Parts of a Sentence",
+    q: "Which of the following is an example of a <em>to be</em> verb?",
+    options: ["Running", "Jumped", "Is", "Walk"],
+    answer: 2,
+    feedback: "\"Is\" is a to be verb. It tells us who or what is existing rather than describing an action."
+  },
+  {
+    section: "Parts of a Sentence",
+    q: "Nouns indicate persons, places, things, ideas, or emotions. Which of the following is <strong>NOT</strong> a noun?",
+    options: ["Happiness", "City", "Quickly", "Butterfly"],
+    answer: 2,
+    feedback: "\"Quickly\" is an adverb (it modifies a verb). Happiness, city, and butterfly are all nouns."
+  },
+  {
+    section: "Parts of a Sentence",
+    q: "In the sentence <code>\"Ben was here for an hour yesterday,\"</code> which word is the <strong>verb</strong>?",
+    options: ["Ben", "Here", "Was", "Hour"],
+    answer: 2,
+    feedback: "\"Was\" is the to be verb in this sentence. It tells us the state of Ben's existence (his location)."
+  },
+  {
+    section: "Parts of a Sentence",
+    q: "What three things must every complete sentence have?",
+    options: ["A noun, adjective, and adverb", "A subject, verb, and complete thought", "A clause, phrase, and conjunction", "A capital letter, comma, and period"],
+    answer: 1,
+    feedback: "A sentence must have a subject (who/what), a verb (what's happening), and a complete thought (sense of completion)."
+  },
+
+  // ── SECTION 2: Verb Tense (Weeks 3 & 10) ───────────────────────────
+  {
+    section: "Verb Tense",
+    q: "Which sentence uses the <strong>present progressive</strong> tense?",
+    options: ["Maria visited the hair salon last Wednesday.", "Maria will visit the hair salon next Wednesday.", "Maria is visiting the salon right now.", "Maria has been visiting the same salon for years."],
+    answer: 2,
+    feedback: "Present progressive (is/are + -ing) describes an action happening right now. \"Maria is visiting\" is present progressive."
+  },
+  {
+    section: "Verb Tense",
+    q: "Which sentence uses the <strong>present perfect</strong> tense?",
+    options: ["Maria visits the hair salon every Wednesday.", "Maria went to the hair salon last Wednesday.", "Maria will visit the hair salon next Wednesday.", "Maria has been going to the same salon for years."],
+    answer: 3,
+    feedback: "Present perfect uses have/has + past participle (\"has been going\"). It describes an action that started in the past and continues to the present."
+  },
+  {
+    section: "Verb Tense",
+    q: "In the sentence <code>\"Yesterday, I stopped by the bookstore to buy my books for the semester,\"</code> the verb <em>stopped</em> is in what tense?",
+    options: ["Present", "Past", "Future", "Present progressive"],
+    answer: 1,
+    feedback: "\"Stopped\" is simple past tense. The clue word \"Yesterday\" also signals past tense."
+  },
+  {
+    section: "Verb Tense",
+    q: "In the sentence <code>\"Katie is running on the treadmill,\"</code> which tense is used?",
+    options: ["Simple present", "Simple past", "Present progressive", "Present perfect"],
+    answer: 2,
+    feedback: "\"Is running\" is present progressive (to be + -ing verb), indicating action happening at this moment."
+  },
+  {
+    section: "Verb Tense",
+    q: "The past participle of <em>to walk</em> is:",
+    options: ["Walking", "Walks", "Will walk", "Walked"],
+    answer: 3,
+    feedback: "The past participle of regular verbs typically ends in -ed. \"Walked\" is used with have/has/had (e.g., \"has walked\")."
+  },
+  {
+    section: "Verb Tense",
+    q: "A <strong>present participle</strong> usually ends in:",
+    options: ["-ed or -en", "-ing", "-s or -es", "-will"],
+    answer: 1,
+    feedback: "Present participles end in -ing (e.g., eating, sleeping, walking). Past participles typically end in -ed or -en."
+  },
+  {
+    section: "Verb Tense",
+    q: "Which is correct for the sentence: <code>\"She ___ been working on that project since last Monday\"</code>?",
+    options: ["Is", "Was", "Has", "Will"],
+    answer: 2,
+    feedback: "\"Has been working\" is present perfect progressive. \"Since\" signals that an action started in the past and is still ongoing."
+  },
+  {
+    section: "Verb Tense",
+    q: "A tense shift may be <strong>appropriate</strong> when:",
+    options: ["Writing a simple story using only one tense throughout", "Describing a past event and then switching to present to analyze it", "Using different tenses in every single sentence", "Mixing past and present randomly within a paragraph"],
+    answer: 1,
+    feedback: "Appropriate tense shifts can occur when a writer describes a past event (past tense) then switches to present to comment on or analyze it."
+  },
+
+  // ── SECTION 3: Sentence Fragments (Week 4) ──────────────────────────
+  {
+    section: "Sentence Fragments",
+    q: "What is a sentence fragment?",
+    options: ["A sentence that is too long", "Two complete sentences joined by a comma", "An incomplete sentence missing a subject, verb, or complete thought", "A sentence with more than two clauses"],
+    answer: 2,
+    feedback: "A fragment is an incomplete sentence. It may be missing a subject, a verb, or a sense of completion — or it has been subordinated by a word that makes it dependent."
+  },
+  {
+    section: "Sentence Fragments",
+    q: "Why is <code>\"Jen's backpack in the locker\"</code> a sentence fragment?",
+    options: ["It is missing a subject", "It is missing a verb", "It has too many nouns", "It begins with a proper noun"],
+    answer: 1,
+    feedback: "\"Jen's backpack in the locker\" has a subject (backpack) but no verb. Without a verb, it's a fragment."
+  },
+  {
+    section: "Sentence Fragments",
+    q: "Why is <code>\"Although I wouldn't ever go there again\"</code> a sentence fragment?",
+    options: ["It has no subject", "It has no verb", "It begins with a subordinating conjunction, making it a dependent clause", "It is too short"],
+    answer: 2,
+    feedback: "Although it has a subject (I) and a verb (would go), it begins with a subordinating conjunction (\"although\"), which makes it a dependent clause — it can't stand alone."
+  },
+  {
+    section: "Sentence Fragments",
+    q: "In the sentence pair <code>\"I thought the cake was delicious. Which is odd for me, considering I usually hate cake.\"</code> — the second sentence is:",
+    options: ["A complete sentence", "A fragment beginning with a relative pronoun", "A run-on sentence", "A comma splice"],
+    answer: 1,
+    feedback: "\"Which is odd for me, considering I usually hate cake\" is a fragment. Starting with \"which\" makes it a relative clause that can't stand alone. It should be attached to the previous sentence."
+  },
+  {
+    section: "Sentence Fragments",
+    q: "Which of the following is the best fix for the fragment: <code>\"For reasons only she knows.\"</code>?",
+    options: ["Add a semicolon before it", "Attach it to the main clause: \"Sarah feels very strongly about this project, for reasons only she knows.\"", "Add \"and\" to the beginning", "Make it into a question"],
+    answer: 1,
+    feedback: "The best fix is to attach the fragment to the main clause using a comma, making it part of a complete sentence."
+  },
+
+  // ── SECTION 4: Run-On Sentences (Week 5) ────────────────────────────
+  {
+    section: "Run-On Sentences",
+    q: "What is a run-on sentence?",
+    options: ["A sentence that is very long", "Two or more complete sentences (independent clauses) that are not properly joined or separated", "A sentence with no verbs", "A sentence with too many adjectives"],
+    answer: 1,
+    feedback: "A run-on occurs when the writer sticks two or more independent clauses together with no glue at all — no punctuation or conjunction to join them."
+  },
+  {
+    section: "Run-On Sentences",
+    q: "Which of the following is a run-on sentence?",
+    options: ["I was hungry, so I ate lunch.", "I was hungry I ate lunch.", "I was hungry; I ate lunch.", "I was hungry, but I waited for dinner."],
+    answer: 1,
+    feedback: "\"I was hungry I ate lunch\" has two independent clauses with no punctuation or conjunction between them — that's a run-on."
+  },
+  {
+    section: "Run-On Sentences",
+    q: "Which of the following is <strong>NOT</strong> a valid way to fix a run-on sentence?",
+    options: ["Adding a period to separate the clauses", "Adding a semicolon between the clauses", "Adding a coordinating conjunction with a comma", "Adding another independent clause without punctuation"],
+    answer: 3,
+    feedback: "Adding yet another independent clause without punctuation only makes the run-on longer. The other three are all valid corrections."
+  },
+
+  // ── SECTION 5: Comma Splices (Week 5) ───────────────────────────────
+  {
+    section: "Comma Splices",
+    q: "What is a comma splice?",
+    options: ["Using a comma after an introductory element", "Using a comma to link two independent clauses without a coordinating conjunction", "Omitting a comma before a coordinating conjunction", "Using a semicolon where a comma should go"],
+    answer: 1,
+    feedback: "A comma splice occurs when a comma alone (without a coordinating conjunction) is used to join two independent clauses."
+  },
+  {
+    section: "Comma Splices",
+    q: "Which sentence is a comma splice?",
+    options: ["Tom read the novel, and his friend saw the movie.", "Tom read the novel; his friend saw the movie.", "Tom read the novel, his friend saw the movie.", "Tom read the novel. His friend saw the movie."],
+    answer: 2,
+    feedback: "\"Tom read the novel, his friend saw the movie\" is a comma splice — the comma alone cannot join two independent clauses."
+  },
+  {
+    section: "Comma Splices",
+    q: "How can you fix the comma splice: <code>\"He loves cooking, he's great at making curries.\"</code>?",
+    options: ["Remove all punctuation", "Change the comma to a period: \"He loves cooking. He's great at making curries.\"", "Add a second comma after cooking", "Change \"he's\" to \"they're\""],
+    answer: 1,
+    feedback: "One correct fix is to separate the two independent clauses into two sentences with a period. You could also use a semicolon or add a coordinating conjunction."
+  },
+
+  // ── SECTION 6: Comma Usage — FANBOYS (Week 6) ───────────────────────
+  {
+    section: "Comma Usage",
+    q: "What does the acronym <strong>FANBOYS</strong> stand for?",
+    options: ["For, And, Nor, But, Or, Yet, So", "First, After, Next, Between, On, Yes, Since", "For, As, Neither, But, Often, Yet, Since", "Finally, And, Now, But, Often, Yet, Sometimes"],
+    answer: 0,
+    feedback: "FANBOYS is a mnemonic for the seven coordinating conjunctions: For, And, Nor, But, Or, Yet, So."
+  },
+  {
+    section: "Comma Usage",
+    q: "When a coordinating conjunction joins two <strong>independent clauses</strong>, the comma goes:",
+    options: ["After the coordinating conjunction", "Before the coordinating conjunction", "At the end of the sentence", "No comma is needed"],
+    answer: 1,
+    feedback: "When a FANBOYS conjunction joins two complete thoughts (independent clauses), place the comma BEFORE the conjunction: \"Sarah loves Supernatural, and she enjoys The Umbrella Academy.\""
+  },
+  {
+    section: "Comma Usage",
+    q: "In the sentence <code>\"Sarah loves to watch Supernatural and The Umbrella Academy,\"</code> why is there NO comma before \"and\"?",
+    options: ["\"And\" never gets a comma", "\"The Umbrella Academy\" is not an independent clause; it is just another item in a list of two", "The sentence is already too long", "A comma would make it a comma splice"],
+    answer: 1,
+    feedback: "When a coordinating conjunction connects a complete thought with a phrase (not another complete thought), you do NOT use a comma before the conjunction."
+  },
+  {
+    section: "Comma Usage",
+    q: "Which sentence correctly uses a comma with a <strong>dependent clause</strong>?",
+    options: ["If we don't pass this test tomorrow we'll have to sign up for tutoring.", "If we don't pass this test tomorrow, we'll have to sign up for tutoring.", "We'll have to sign up for tutoring, if we don't pass this test tomorrow.", "We'll have to sign up for tutoring if, we don't pass this test tomorrow."],
+    answer: 1,
+    feedback: "When a dependent clause comes FIRST, use a comma to separate it from the independent clause. When the dependent clause comes at the END, no comma is needed."
+  },
+  {
+    section: "Comma Usage",
+    q: "An <strong>introductory element</strong> is:",
+    options: ["The subject of a sentence", "Any sentence element that precedes (comes before) the main clause", "A conjunction that joins two clauses", "The final word of a sentence"],
+    answer: 1,
+    feedback: "An introductory element is any phrase or clause that comes before the main clause and should be followed by a comma."
+  },
+  {
+    section: "Comma Usage",
+    q: "Which of the following is an example of a <strong>participial introductory phrase</strong>?",
+    options: ["After an adjustment for inflation,", "A popular and well-respected mayor,", "Barking insistently,", "To stay in shape for competition,"],
+    answer: 2,
+    feedback: "\"Barking insistently\" is a participial phrase (beginning with a present participle -ing). Infinitive phrases begin with \"to\" + verb. Prepositional phrases begin with a preposition. Appositives rename a noun."
+  },
+
+  // ── SECTION 7: Verb Tense Shifts (Week 10 — deeper) ─────────────────
+  {
+    section: "Verb Tense Shifts",
+    q: "Identify the tense needed: <code>\"TJ always ___ out about tests in Chemistry.\"</code> (verb: to stress)",
+    options: ["Stressed", "Stresses", "Will stress", "Has stressed"],
+    answer: 1,
+    feedback: "\"Always\" signals a habitual present action, so the simple present tense \"stresses\" is correct."
+  },
+  {
+    section: "Verb Tense Shifts",
+    q: "Identify the tense needed: <code>\"Shari ___ her sister a Barbie doll for Christmas this coming year.\"</code> (verb: to give)",
+    options: ["Gave", "Gives", "Will give", "Has given"],
+    answer: 2,
+    feedback: "\"This coming year\" refers to the future, so the future tense \"will give\" is correct."
+  },
+  {
+    section: "Verb Tense Shifts",
+    q: "Which verb form correctly completes: <code>\"We were ___ to leave for Shawnee before lunch, but Sarah was late.\"</code> (verb: to suppose)?",
+    options: ["Suppose", "Supposed", "Supposing", "Will suppose"],
+    answer: 1,
+    feedback: "\"Were supposed\" is the correct past passive construction. Note: it's \"supposed to,\" not \"suppose to\" — a very common error."
+  },
+  {
+    section: "Verb Tense Shifts",
+    q: "Unnecessary tense shifts in a passage are problematic because:",
+    options: ["They always change the meaning of verbs", "They confuse readers about when actions are taking place", "They add too many helping verbs", "They always create run-on sentences"],
+    answer: 1,
+    feedback: "Unnecessary tense shifts confuse the reader about the timeline of events. Tense should be consistent unless there is a deliberate reason to shift."
+  },
+
+  // ── SECTION 8: Parallelism (Weeks 11 & PARALLEL_STRUCTURE) ──────────
+  {
+    section: "Parallelism",
+    q: "What is parallelism (parallel structure)?",
+    options: ["Using the same verb tense throughout a paragraph", "Using the same grammatical pattern for two or more ideas of equal importance", "Writing sentences that are all the same length", "Avoiding repetition of nouns"],
+    answer: 1,
+    feedback: "Parallel structure means using the same grammatical pattern (word, phrase, or clause) for ideas of equal importance, joined typically by coordinating conjunctions."
+  },
+  {
+    section: "Parallelism",
+    q: "Which sentence demonstrates correct parallelism?",
+    options: ["Tracy loves watching old movies, to read Stephen King novels, and medieval festivals.", "Tracy loves watching old movies, reading Stephen King novels, and going to medieval festivals.", "Tracy loves to watch old movies, reading Stephen King novels, and medieval festivals.", "Tracy loves old movies, reading Stephen King novels, and to go to medieval festivals."],
+    answer: 1,
+    feedback: "All three items must use the same form. \"Watching, reading, and going\" — all present participles — is the parallel version."
+  },
+  {
+    section: "Parallelism",
+    q: "Which sentence has a parallelism error?",
+    options: ["She likes hiking, swimming, and biking.", "He is tall, strong, and quick.", "My goals are to study hard, passing my exams, and graduate.", "The report was thorough, accurate, and well-written."],
+    answer: 2,
+    feedback: "\"To study hard, passing my exams, and graduate\" mixes an infinitive, a gerund, and a base verb. Correct: \"to study hard, to pass my exams, and to graduate.\""
+  },
+  {
+    section: "Parallelism",
+    q: "Parallel structure can occur at which levels?",
+    options: ["Only at the word level", "Only at the phrase level", "Only at the clause level", "At the word, phrase, or clause level"],
+    answer: 3,
+    feedback: "Parallelism can occur with parallel words (nouns, adjectives, verbs), parallel phrases (prepositional, participial), or parallel clauses (independent, dependent)."
+  },
+
+  // ── SECTION 9: Pronoun Problems (Week 12) ───────────────────────────
+  {
+    section: "Pronoun Problems",
+    q: "A <strong>person shift</strong> error occurs when:",
+    options: ["A pronoun does not agree in number with its antecedent", "The writer switches between first, second, and third person unnecessarily", "A pronoun is vague and has no clear antecedent", "A pronoun is used in the wrong case (e.g., I vs. me)"],
+    answer: 1,
+    feedback: "A person shift is when a writer switches pronouns (e.g., from \"we\" to \"you\") without a clear reason, which is confusing for the reader."
+  },
+  {
+    section: "Pronoun Problems",
+    q: "The use of <strong>general \"you\"</strong> in academic writing refers to:",
+    options: ["Addressing the reader directly when appropriate", "Using \"you\" to mean \"anyone\" or \"people in general\" — which should be avoided in academic writing", "Using second-person point of view in formal essays", "Referencing the author"],
+    answer: 1,
+    feedback: "General \"you\" uses the pronoun \"you\" to mean \"people in general\" — e.g., \"You can find information online.\" Academic writing prefers more specific phrasing like \"One can find\" or \"People can find.\""
+  },
+  {
+    section: "Pronoun Problems",
+    q: "Which sentence correctly shows <strong>pronoun-antecedent agreement in number</strong>?",
+    options: ["Each student should bring their own pencil.", "Every student should bring their own pencil.", "Each of the students must submit their papers by Friday.", "All students should bring their own pencils."],
+    answer: 3,
+    feedback: "\"All students\" is plural, and \"their\" is plural — they agree. Options A, B, and C all use singular antecedents (\"each\" and \"every\" are always singular) paired with the plural pronoun \"their,\" which is a number agreement error."
+  },
+  {
+    section: "Pronoun Problems",
+    q: "A <strong>vague pronoun</strong> occurs when:",
+    options: ["The pronoun does not match the antecedent in number", "It is unclear which noun the pronoun refers to", "A pronoun is used in the wrong case", "A pronoun shifts from first to second person"],
+    answer: 1,
+    feedback: "Vague pronouns have no clear antecedent. For example: \"They say it will rain tomorrow\" — who is \"they\"? The pronoun reference is unclear."
+  },
+  {
+    section: "Pronoun Problems",
+    q: "When should you use <strong>\"who\"</strong> rather than <strong>\"that\"</strong> in a relative clause?",
+    options: ["When referring to animals or objects", "When referring to people", "When referring to ideas or concepts", "When the clause is non-restrictive"],
+    answer: 1,
+    feedback: "\"Who\" (and \"whom\") refers to people. \"That\" refers to animals and things. Example: \"The professor who taught the class\" (not \"that taught the class\")."
+  },
+  {
+    section: "Pronoun Problems",
+    q: "Which sentence avoids using a <strong>sexist pronoun</strong>?",
+    options: ["Each nurse should check his patients every hour.", "Each nurse should check her patients every hour.", "Each nurse should check his or her patients every hour.", "All nurses should check their patients every hour."],
+    answer: 3,
+    feedback: "The best solution is to rewrite using a plural subject: \"All nurses should check their patients every hour.\" This avoids both gendered pronouns and the exclusionary \"his or her,\" which leaves out people who don't identify as either."
+  },
+
+  // ── SECTION 10: Capitalization (Week 13) ────────────────────────────
+  {
+    section: "Capitalization",
+    q: "Which of the following should always be capitalized?",
+    options: ["Seasons (spring, summer, fall, winter)", "Days of the week (Monday, Tuesday, etc.)", "Academic subjects used generically (\"I like math\")", "Common nouns (table, chair, dog)"],
+    answer: 1,
+    feedback: "Days of the week are always capitalized. Seasons are NOT capitalized unless part of a proper name. Generic academic subjects (math, history) are not capitalized unless part of a course name."
+  },
+  {
+    section: "Capitalization",
+    q: "Which sentence is correctly capitalized?",
+    options: ["I am taking english 101 this semester.", "I am taking English 101 this semester.", "i am taking English 101 this semester.", "I am taking english 101 This semester."],
+    answer: 1,
+    feedback: "Specific course names with numbers (English 101) are capitalized. The word \"I\" is always capitalized. The beginning of a sentence is capitalized."
+  },
+  {
+    section: "Capitalization",
+    q: "When should a word like <strong>\"president\"</strong> or <strong>\"professor\"</strong> be capitalized?",
+    options: ["Never — they are common nouns", "Always — they are important titles", "When used as a title before a person's name (e.g., Professor Smith), or in other proper noun contexts", "When used generically, without a specific name attached (e.g., \"the professor told us\")"],
+    answer: 2,
+    feedback: "Titles like \"professor\" or \"president\" are capitalized when they function as part of a proper name (\"Professor Smith,\" \"President Johnson\"). When used generically — \"the professor gave us homework\" — they are lowercase."
+  },
+  {
+    section: "Capitalization",
+    q: "Which of the following does <strong>NOT</strong> need to be capitalized?",
+    options: ["Names of languages", "Names of religions", "Names of seasons", "Names of countries"],
+    answer: 2,
+    feedback: "Seasons (spring, summer, fall/autumn, winter) are common nouns and are NOT capitalized unless they form part of a specific name."
+  },
+  {
+    section: "Capitalization",
+    q: "In a book title, which words are NOT typically capitalized?",
+    options: ["The first word", "Nouns and pronouns", "Short prepositions, articles, and conjunctions (unless first or last word)", "Adjectives and adverbs"],
+    answer: 2,
+    feedback: "In standard title capitalization, short prepositions (in, on, at), articles (a, an, the), and coordinating conjunctions (and, but, or) are usually lowercase — unless they're the first or last word."
+  },
+
+  // ── SECTION 11: Apostrophes (Week 14) ───────────────────────────────
+  {
+    section: "Apostrophes",
+    q: "An apostrophe has how many basic uses?",
+    options: ["One: contractions only", "Two: possessives and contractions", "Three: possessives, contractions, and certain plurals of lowercase letters", "Four: possessives, contractions, plurals, and abbreviations"],
+    answer: 2,
+    feedback: "The apostrophe has three basic uses: (1) to form possessives of nouns, (2) to show the omission of letters in contractions, and (3) to indicate certain plurals of lowercase letters."
+  },
+  {
+    section: "Apostrophes",
+    q: "Which is the correct possessive form for a noun that is already plural and ends in -s?",
+    options: ["The parents's bedroom", "The parents' bedroom", "The parents bedroom", "The parent's bedroom (for multiple parents)"],
+    answer: 1,
+    feedback: "For plural nouns ending in -s, add only an apostrophe after the -s (parents'). \"The parents' bedroom\" = the bedroom belonging to the parents."
+  },
+  {
+    section: "Apostrophes",
+    q: "Which sentence uses the apostrophe correctly?",
+    options: ["The 1940's were a turbulent decade.", "The 1940s were a turbulent decade.", "The 1940s' were a turbulent decade.", "The 1940'S were a turbulent decade."],
+    answer: 1,
+    feedback: "Decades written as numerals do NOT use an apostrophe to form the plural. \"The 1940s\" is correct. An apostrophe is not needed because no letters are being omitted and no possession is shown."
+  },
+  {
+    section: "Apostrophes",
+    q: "What does the contraction <em>it's</em> mean?",
+    options: ["Belonging to it (possessive)", "It is OR it has", "It will", "It was"],
+    answer: 1,
+    feedback: "\"It's\" is always a contraction meaning \"it is\" or \"it has.\" The possessive form of \"it\" is \"its\" (no apostrophe) — one of the most common errors in writing."
+  },
+  {
+    section: "Apostrophes",
+    q: "Which sentence is correctly written?",
+    options: ["Sarah's book is on the table.", "Sarahs' book is on the table.", "Sarahs book is on the table.", "Sarah book's is on the table."],
+    answer: 0,
+    feedback: "For singular nouns, add 's to form the possessive. \"Sarah's book\" = the book belonging to Sarah."
+  },
+
+  // ── SECTION 12: Subject-Verb Agreement (Week 15) ────────────────────
+  {
+    section: "Subject-Verb Agreement",
+    q: "When a sentence has multiple subjects joined by <strong>and</strong>, the verb should be:",
+    options: ["Singular", "Plural", "Either singular or plural — it doesn't matter", "Determined by the first subject alone"],
+    answer: 1,
+    feedback: "When subjects are joined by \"and,\" the compound subject is plural, so use a plural verb. Example: \"Mary and Justin need you as a partner.\""
+  },
+  {
+    section: "Subject-Verb Agreement",
+    q: "When subjects are joined by <strong>or</strong>, the verb should agree with:",
+    options: ["The first subject mentioned", "The subject closest to the verb", "The longer subject", "Always plural"],
+    answer: 1,
+    feedback: "With \"or\" (and \"either...or,\" \"neither...nor\"), the verb agrees with the subject closest to it. \"Either Sarah or the boys have your iPad\" — \"boys\" is closest, so use plural \"have.\""
+  },
+  {
+    section: "Subject-Verb Agreement",
+    q: "Identify the correct verb: <code>\"Each of the chocolate cupcakes ___ a Hershey's kiss on top.\"</code>",
+    options: ["Need", "Needs", "Are needing", "Have needed"],
+    answer: 1,
+    feedback: "\"Each\" is singular, so the verb must be singular: \"needs.\" Don't be tricked by the prepositional phrase \"of the chocolate cupcakes\" — the subject is still \"each.\""
+  },
+  {
+    section: "Subject-Verb Agreement",
+    q: "Identify the correct verb: <code>\"Nobody in their right mind ___ to see your infected toenail.\"</code>",
+    options: ["Want", "Wants", "Are wanting", "Have wanted"],
+    answer: 1,
+    feedback: "\"Nobody\" is singular (like \"no one,\" \"somebody,\" \"everyone\"). The prepositional phrase \"in their right mind\" does not change the subject. Use singular: \"wants.\""
+  },
+  {
+    section: "Subject-Verb Agreement",
+    q: "Identify the correct verb: <code>\"All of the cake ___ been eaten.\"</code>",
+    options: ["Have", "Has", "Were", "Is being"],
+    answer: 1,
+    feedback: "\"All\" can be singular or plural depending on what it refers to. Since \"cake\" is a singular, uncountable noun, use the singular \"has.\""
+  },
+
+  // ── SECTION 13: Writing Style & Common Errors (Things You May Not Know) ─
+  {
+    section: "Writing Style & Common Errors",
+    q: "In academic writing, which phrase should you use to express an opinion?",
+    options: ["\"I feel like...\"", "\"I think...\" or \"I believe...\"", "\"In my personal opinion...\"", "\"As a person, I feel like...\""],
+    answer: 1,
+    feedback: "\"I feel like\" is informal and suggests emotion. In academic writing, use \"I think\" or \"I believe\" to signal an intellectual opinion. Avoid \"in my personal opinion\" — \"opinion\" already implies it is personal."
+  },
+  {
+    section: "Writing Style & Common Errors",
+    q: "What is the correct spelling of the word meaning \"without a doubt; certainly\"?",
+    options: ["Definately", "Defiantly", "Definetly", "Definitely"],
+    answer: 3,
+    feedback: "\"Definitely\" = \"definite\" + \"ly.\" Common misspellings are \"definately\" and \"defiantly\" (which actually means to act in open resistance)."
+  },
+  {
+    section: "Writing Style & Common Errors",
+    q: "\"Wanna\" and \"gotta\" are examples of:",
+    options: ["Acceptable academic vocabulary", "Formal register", "Colloquialisms to avoid in academic writing", "Standard contractions"],
+    answer: 2,
+    feedback: "\"Wanna\" (want to) and \"gotta\" (have to) are colloquialisms — informal, conversational expressions. They should be avoided in academic writing."
+  },
+  {
+    section: "Writing Style & Common Errors",
+    q: "\"Apart\" vs. \"a part\": which sentence is correct?",
+    options: ["My boyfriend and I are a part now.", "I am apart of the freshman class.", "I am a part of the freshman class.", "My boyfriend and I are apart of each other."],
+    answer: 2,
+    feedback: "\"Apart\" means not together (separated). \"A part\" means a component or member. \"I am a part of the freshman class\" means I am a member of it."
+  },
+  {
+    section: "Writing Style & Common Errors",
+    q: "Which of the following is correctly written as <strong>two separate words</strong>?",
+    options: ["Eachother", "Bestfriend", "Hangout (noun: a place)", "Each other"],
+    answer: 3,
+    feedback: "\"Each other\" is always two words. \"Best friend\" is also two words. \"Hangout\" as a noun (a place) is one word; \"hang out\" as a verb (to spend time) is two words."
+  },
+  {
+    section: "Writing Style & Common Errors",
+    q: "What is the main reason grammar conventions matter in professional settings?",
+    options: ["Because they make writing look longer and more impressive", "Because readers and employers expect writers to respect the conventions of written American English, which aids clarity and professionalism", "Because professors always check for every possible error", "Because grammar rules never change"],
+    answer: 1,
+    feedback: "Grammar conventions exist because professional communication requires clarity and shared standards. Breaking them risks misunderstandings that can cost a company money or damage a writer's credibility."
+  },
+];
+
+// ── STATE ──────────────────────────────────────────────────────────────
+const answered = {}; // qIndex → {selected, correct}
+const sectionScores = {}; // section → {correct, total}
+
+function getQIndex(section, i) { return section + '|' + i; }
+
+// ── INIT ───────────────────────────────────────────────────────────────
+function buildQuiz() {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+
+  // Group by section
+  const sections = {};
+  quizData.forEach((q, i) => {
+    if (!sections[q.section]) sections[q.section] = [];
+    sections[q.section].push({ ...q, globalIndex: i });
+  });
+
+  Object.entries(sections).forEach(([section, qs], si) => {
+    const secDiv = document.createElement('div');
+
+    const hdr = document.createElement('div');
+    hdr.className = 'section-header';
+    hdr.innerHTML = `
+      <span class="section-tag">${String(si+1).padStart(2,'0')}</span>
+      <span class="section-title">${section}</span>
+      <div class="section-line"></div>
+    `;
+    secDiv.appendChild(hdr);
+
+    const grid = document.createElement('div');
+    grid.className = 'questions-grid';
+
+    qs.forEach((q, qi) => {
+      const gi = q.globalIndex;
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      card.id = `qcard-${gi}`;
+
+      const letters = ['A','B','C','D'];
+      const opts = q.options.map((o, oi) => `
+        <button class="option-btn" onclick="selectAnswer(${gi},${oi})" id="opt-${gi}-${oi}">
+          <span class="opt-letter">${letters[oi]}</span>
+          <span>${o}</span>
+        </button>
+      `).join('');
+
+      card.innerHTML = `
+        <div class="q-number">Question ${gi+1}</div>
+        <div class="q-text">${q.q}</div>
+        <div class="options">${opts}</div>
+        <div class="q-feedback" id="fb-${gi}"></div>
+      `;
+      grid.appendChild(card);
+    });
+
+    secDiv.appendChild(grid);
+    container.appendChild(secDiv);
+  });
+
+  updateProgress();
+}
+
+function selectAnswer(gi, selected) {
+  if (answered[gi] !== undefined) return; // already answered
+
+  const q = quizData[gi];
+  const isCorrect = selected === q.answer;
+  answered[gi] = { selected, correct: isCorrect };
+
+  // Update section scores
+  if (!sectionScores[q.section]) sectionScores[q.section] = { correct: 0, total: 0 };
+  sectionScores[q.section].total++;
+  if (isCorrect) sectionScores[q.section].correct++;
+
+  // Highlight options
+  const letters = ['A','B','C','D'];
+  q.options.forEach((_, oi) => {
+    const btn = document.getElementById(`opt-${gi}-${oi}`);
+    btn.disabled = true;
+    if (oi === q.answer) btn.classList.add('correct-ans');
+    else if (oi === selected && !isCorrect) btn.classList.add('wrong-ans');
+  });
+
+  // Card border
+  const card = document.getElementById(`qcard-${gi}`);
+  card.classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+
+  // Feedback
+  const fb = document.getElementById(`fb-${gi}`);
+  fb.className = 'q-feedback show ' + (isCorrect ? 'correct' : 'wrong');
+  fb.textContent = (isCorrect ? '✓ Correct! ' : '✗ Incorrect. ') + (q.feedback || '');
+
+  updateProgress();
+
+  // Check if all done
+  if (Object.keys(answered).length === quizData.length) {
+    setTimeout(showScore, 600);
+  }
+}
+
+function updateProgress() {
+  const done = Object.keys(answered).length;
+  const total = quizData.length;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('progress-text').textContent = `${done} of ${total} answered`;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+function showScore() {
+  const panel = document.getElementById('score-panel');
+  panel.style.display = 'block';
+
+  const correct = Object.values(answered).filter(a => a.correct).length;
+  document.getElementById('final-score').textContent = `${correct} / ${quizData.length}`;
+
+  // Section breakdown
+  const barsDiv = document.getElementById('score-bars');
+  barsDiv.innerHTML = '<div style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.1em;">Score by Topic</div>';
+
+  Object.entries(sectionScores).forEach(([sec, sc]) => {
+    const pct = Math.round((sc.correct / sc.total) * 100);
+    barsDiv.innerHTML += `
+      <div class="score-row">
+        <span class="sr-label">${sec}</span>
+        <div class="sr-bar-outer"><div class="sr-bar-inner" style="width:${pct}%"></div></div>
+        <span class="sr-count">${sc.correct}/${sc.total}</span>
+      </div>
+    `;
+  });
+
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetQuiz() {
+  for (const k in answered) delete answered[k];
+  for (const k in sectionScores) delete sectionScores[k];
+  document.getElementById('score-panel').style.display = 'none';
+  buildQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
